@@ -417,3 +417,101 @@ pip install -e ".[dev]"
 
 python -m pytest tests/ -v
 ```
+
+## Batch Wallet Swap + Balance Query Tool
+
+This repository includes a CLI utility that can:
+
+1. Load many wallets from one JSON file.
+2. Query balances for each wallet.
+3. Request swap quotes for each wallet.
+4. Optionally execute swaps for all wallets.
+
+### Wallet file format
+
+Create `wallets.json`:
+
+```json
+[
+  {
+    "name": "wallet-a",
+    "operator_key_env": "CANTEX_OPERATOR_KEY_A",
+    "trading_key_env": "CANTEX_TRADING_KEY_A"
+  },
+  {
+    "name": "wallet-b",
+    "operator_key": "<operator-ed25519-hex>",
+    "trading_key": "<trading-secp256k1-hex>"
+  }
+]
+```
+
+Each wallet entry must include:
+
+- `name`
+- `operator_key` **or** `operator_key_env`
+- `trading_key` **or** `trading_key_env`
+
+### Run only balance query (no quote, no swap)
+
+```bash
+cantex-batch-wallet --wallets wallets.json --base-url https://api.cantex.io
+```
+
+### Run batch quote (dry-run)
+
+```bash
+cantex-batch-wallet \
+  --wallets wallets.json \
+  --base-url https://api.cantex.io \
+  --sell-amount 1 \
+  --sell-instrument-id Amulet \
+  --sell-instrument-admin DSO::1220... \
+  --buy-instrument-id USDCx \
+  --buy-instrument-admin usdc-rep::1220...
+```
+
+### Run batch swap (real execution)
+
+```bash
+cantex-batch-wallet \
+  --wallets wallets.json \
+  --base-url https://api.cantex.io \
+  --sell-amount 1 \
+  --sell-instrument-id Amulet \
+  --sell-instrument-admin DSO::1220... \
+  --buy-instrument-id USDCx \
+  --buy-instrument-admin usdc-rep::1220... \
+  --execute-swap
+```
+
+Without `--execute-swap`, the tool always runs in dry-run mode.
+
+## 图形界面（GUI）批量钱包工具
+
+如果你希望可视化操作，而不是命令行，可使用 GUI：
+
+```bash
+cantex-wallet-gui
+```
+
+GUI 支持：
+
+- 选择 `wallets.json`
+- 批量查询每个钱包余额
+- 批量获取 swap 报价
+- 勾选后执行真实批量 swap（默认不执行，防止误操作）
+- 日志窗口实时显示每个钱包执行结果
+
+### GUI 使用步骤
+
+1. 启动 `cantex-wallet-gui`。
+2. 填写 `Base URL`（主网一般是 `https://api.cantex.io`）。
+3. 选择 `wallets.json`。
+4. 如果要报价/Swap，填写完整的 Sell/Buy 参数。
+5. 点击：
+   - `查询余额`：只查余额
+   - `获取报价`：只做报价
+   - `批量 Swap`：批量 swap（需勾选“执行真实 Swap”才会真正提交）
+
+> 安全建议：先用“获取报价”确认参数，再执行真实 Swap。

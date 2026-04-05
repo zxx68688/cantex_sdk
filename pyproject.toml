@@ -15,6 +15,10 @@ dependencies = [
     "cryptography>=41.0.0",
     "ecdsa>=0.19.1",
 ]
+
+[project.scripts]
+cantex-batch-wallet = "cantex_sdk.batch_wallet_cli:main"
+cantex-wallet-gui = "cantex_sdk.batch_wallet_gui:main"
 [project.optional-dependencies]
 dev = [
     "pytest",
